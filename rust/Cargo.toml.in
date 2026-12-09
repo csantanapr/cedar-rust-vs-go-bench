@@ -1,0 +1,20 @@
+[package]
+name = "rvg"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Pinned by scripts/build.sh: CEDAR_VER is substituted (4.15.0 = latest, 4.11.0 = the version dogwood/ used).
+cedar-policy = "=4.15.0"
+serde_json = "1"
+
+[features]
+alloc_count = []
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug = 1          # line tables only, no runtime cost; lets the profiler name inlined frames
+
+[workspace]

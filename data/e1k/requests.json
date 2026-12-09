@@ -1,0 +1,106 @@
+[
+ {
+  "name": "http_allow_P1_GET",
+  "ptype": "Substrate::Actor",
+  "pid": "team-a/triager",
+  "action": "HttpRequest",
+  "rtype": "Substrate::Endpoint",
+  "rid": "api.github.com",
+  "context": {
+   "method": "GET",
+   "port": 443,
+   "path": "/repos/acme/triage",
+   "tls": true
+  },
+  "expect": "allow"
+ },
+ {
+  "name": "http_allow_P2_like",
+  "ptype": "Substrate::Actor",
+  "pid": "team-a/triager",
+  "action": "HttpRequest",
+  "rtype": "Substrate::Endpoint",
+  "rid": "api.github.com",
+  "context": {
+   "method": "POST",
+   "port": 443,
+   "path": "/repos/acme/triage/issues/7/labels",
+   "tls": true
+  },
+  "expect": "allow"
+ },
+ {
+  "name": "http_deny_DELETE",
+  "ptype": "Substrate::Actor",
+  "pid": "team-a/triager",
+  "action": "HttpRequest",
+  "rtype": "Substrate::Endpoint",
+  "rid": "api.github.com",
+  "context": {
+   "method": "DELETE",
+   "port": 443,
+   "path": "/repos/acme/triage",
+   "tls": true
+  },
+  "expect": "deny"
+ },
+ {
+  "name": "cred_allow_P3",
+  "ptype": "Substrate::Actor",
+  "pid": "team-a/triager",
+  "action": "ReleaseCredential",
+  "rtype": "Substrate::Credential",
+  "rid": "k8s.io/ns1/github-token",
+  "context": {
+   "host": "api.github.com"
+  },
+  "expect": "allow"
+ },
+ {
+  "name": "cred_deny_forbid_P4",
+  "ptype": "Substrate::Actor",
+  "pid": "team-a/sketchy",
+  "action": "ReleaseCredential",
+  "rtype": "Substrate::Credential",
+  "rid": "k8s.io/ns1/github-token",
+  "context": {
+   "host": "api.github.com"
+  },
+  "expect": "deny"
+ },
+ {
+  "name": "member_allow_P6_user_in_group",
+  "ptype": "Substrate::User",
+  "pid": "alice",
+  "action": "ResumeActor",
+  "rtype": "Substrate::Actor",
+  "rid": "team-a/triager",
+  "context": {},
+  "expect": "allow"
+ },
+ {
+  "name": "deep_allow_P1_actor_depth21",
+  "ptype": "Substrate::Actor",
+  "pid": "team-a/deep",
+  "action": "HttpRequest",
+  "rtype": "Substrate::Endpoint",
+  "rid": "api.github.com",
+  "context": {
+   "method": "GET",
+   "port": 443,
+   "path": "/repos/acme/triage",
+   "tls": true
+  },
+  "expect": "allow"
+ },
+ {
+  "name": "deep_allow_P6_user_depth21",
+  "ptype": "Substrate::User",
+  "pid": "deepuser",
+  "action": "ResumeActor",
+  "rtype": "Substrate::Actor",
+  "rid": "team-a/triager",
+  "context": {},
+  "expect": "allow"
+ }
+]

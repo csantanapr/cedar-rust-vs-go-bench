@@ -1,0 +1,26 @@
+namespace Substrate {
+  entity Atespace in [Atespace];
+  entity User in [Atespace];                       // an authenticated principal, grouped by role-in-atespace
+  entity Actor in [Atespace] = {
+    template: String,
+    tier: String,                                  // "trusted" | "untrusted" (set by the template author)
+    parentActor?: Actor,                           // set when created from a parent's tag (sourceTag)
+  };
+  entity Endpoint = { host: String };
+  entity Credential = { provider: String, namespace: String, name: String, sensitivity: String };
+
+  // atenet-egress, per decrypted request (cmd/atenet/internal/router/egress/request.go)
+  action HttpRequest appliesTo {
+    principal: [Actor], resource: [Endpoint],
+    context: { method: String, port: Long, path: String, tls: Bool },
+  };
+  // atenet-egress -> credential provider FetchSecret
+  action ReleaseCredential appliesTo {
+    principal: [Actor], resource: [Credential],
+    context: { host: String },
+  };
+  // ate-api-server RPCs
+  action ResumeActor, SuspendActor, CreateEgressPolicy appliesTo {
+    principal: [User], resource: [Actor],
+  };
+}

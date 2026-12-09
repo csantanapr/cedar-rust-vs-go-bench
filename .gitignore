@@ -1,0 +1,4 @@
+build/
+results/
+data/e100k/
+__pycache__/
