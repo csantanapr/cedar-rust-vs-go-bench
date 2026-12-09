@@ -1,86 +1,176 @@
 # cedar-rust-vs-go-bench
 
 A side-by-side benchmark of authorization calls in the Rust `cedar-policy` crate and in
-[cedar-go](https://github.com/cedar-policy/cedar-go), using the same policy file, the same
-entities file and the same request files for both.
+[cedar-go](https://github.com/cedar-policy/cedar-go). Both engines get the same policy file, the same
+entities file and the same request files, and the harness stops if their decisions differ.
 
-It was written to check one question: is the Rust engine slower than cedar-go because Rust
-validates with a schema and Go does not?
+This README holds the full findings. You do not need another document to read the results or to repeat them.
 
-## Short answer
+## The answer
 
-Measured on one 8-vCPU shared VM (AMD EPYC), one pinned vCPU, release builds, request built once:
+**Question:** is the Rust engine slower than cedar-go because Rust validates with a schema and Go does not?
 
-| engine | 6 policies, 6 entities, `http_allow_P2_like` |
+**No. The schema is not the cause. The gap is a per-policy cost inside the Rust engine.**
+
+![Rust with and without a schema, against cedar-go](docs/img/02-schema.png)
+
+`Authorizer::is_authorized` never reads the schema. With a schema on the entities and the request, Rust 4.15.0 takes
+7.35 µs per decision. With no schema anywhere it takes 7.37 µs. cedar-go takes 1.43 µs, about 5x less.
+A schema only costs time when it is used on every call: building the request with schema validation per call takes
+20,489 ns, and parsing it without a schema takes 14,842 ns.
+
+Test setup: 6 policies, 6 entities, release builds, one pinned vCPU, request built once, one 8-vCPU shared VM (AMD EPYC).
+
+## Results
+
+### Six decisions, 6 policies
+
+![Time per decision for the six requests](docs/img/01-per-decision.png)
+
+Across the six requests cedar-go takes 1.22 to 1.49 µs and Rust 4.15.0 takes 5.80 to 7.33 µs. The ratio is 4.7x to 5.1x.
+Both engines return the same decision for every request. The table is read from `logs/run-fresh-clone.log` (median ns per call, two passes).
+
+<!-- table:decisions -->
+| request | cedar-go v1.9.4 (ns) | Rust 4.15.0, no schema (ns) | Rust / Go |
+|---|---|---|---|
+| `http_allow_P1_GET` | 1,378 | 6,999 | 5.1x |
+| `http_allow_P2_like` | 1,430 | 7,330 | 5.1x |
+| `http_deny_DELETE` | 1,327 | 6,644 | 5.0x |
+| `cred_allow_P3` | 1,451 | 7,036 | 4.8x |
+| `cred_deny_forbid_P4` | 1,487 | 7,086 | 4.8x |
+| `member_allow_P6_user_in_group` | 1,224 | 5,798 | 4.7x |
+<!-- /table -->
+
+### Cost grows with the number of policies, in both engines
+
+![Time per decision against policy count, log scale](docs/img/03-policy-scaling.png)
+
+Both scale linearly and the ratio stays near 5x. Per policy that is about 167 ns in Go and about 833 ns in Rust.
+At 1000 policies a decision takes 167 µs in Go and 833 µs in Rust.
+The extra policies in the 100 and 1000 sets never match, so these rows measure per-policy overhead, not heavy conditions.
+
+<!-- table:scaling -->
+| mean ns per decision | 6 policies | 100 policies | 1000 policies |
+|---|---|---|---|
+| cedar-go v1.9.4 | 1,402 | 15,980 | 167,340 |
+| Rust 4.15.0, schema | 6,948 | 81,046 | 882,388 |
+| Rust 4.15.0, no schema | 7,006 | 80,058 | 833,430 |
+| Rust 4.11.0, no schema | 8,244 | 92,910 | 932,170 |
+| Rust 4.15.0 (no schema) / Go | 5.0x | 5.0x | 5.0x |
+<!-- /table -->
+
+### Entity count changes the result little
+
+![Time per decision for 6, 1,000 and 100,000 entities](docs/img/04-entity-count.png)
+
+<!-- table:entities -->
+| mean ns per decision, 6 policies | 6 entities | 1,000 entities | 100,000 entities |
+|---|---|---|---|
+| cedar-go v1.9.4 | 1,402 | 1,503 | 1,760 |
+| Rust 4.15.0, no schema | 7,006 | 7,040 | 7,414 |
+<!-- /table -->
+
+### Deep group nesting: Rust is faster
+
+![Depth-21 membership check, Go against Rust](docs/img/07-depth21.png)
+
+A membership check through a chain of 21 groups takes 7.3 µs in Rust 4.15.0 and 24.8 µs in cedar-go
+(`deep_allow_P1_actor_depth21`, 1,000 entities). Rust precomputes ancestors when entities are loaded, so `in` is a hash lookup.
+cedar-go walks the parents on every `in`. The cost of building those ancestor sets while loading entities was not measured.
+
+<!-- table:depth -->
+| mean ns per decision | cedar-go P1 | cedar-go P6 | Rust 4.15.0 P1 | Rust 4.15.0 P6 |
+|---|---|---|---|---|
+| 1,000 entities | 24,792 | 24,597 | 7,320 | 6,003 |
+| 100,000 entities | 28,224 | 28,316 | 7,598 | 6,263 |
+| 100 policies, 1,000 entities | 612,251 | 604,351 | 86,434 | 77,414 |
+<!-- /table -->
+
+## What each engine does per call
+
+![One decision call in each engine](docs/img/08-per-call-flow.png)
+
+Read from the source of cedar-go v1.9.4 and of cedar-policy and cedar-policy-core 4.15.0 (inferred from reading, not measured, except where the ablation below measures it).
+
+| Step | Rust cedar-policy 4.15.0 | cedar-go v1.9.4 |
+|---|---|---|
+| Policy set | Parsed once into a `PolicySet`. Each call walks `pset.policies()` (`authorizer.rs:109`). | Parsed once. Each policy is compiled once into an evaluator closure tree: `policy.go:20` `eval.Compile(astIn)`, `internal/eval/compile.go:24-27` (constant folding, then `ToEval`). |
+| Condition per policy | **Rebuilt on every call**: `p.condition()` (`evaluator.rs:398`, `ast/policy.rs:652`). `TemplateBody::condition` (`policy.rs:1171`) allocates `Expr::and(scope exprs, non-scope constraints.clone())` with source locations. | Nothing to rebuild. `po.eval.Eval(env)` (`authorize.go:39`). |
+| Evaluation | Generic tree walk over `Expr` with partial-evaluation machinery. `partial_evaluate` returns `Either<bool, Expr>`. `partial_interpret` wraps every node: `res.map(\|pval\| pval.with_maybe_source_loc(expr.source_loc().cloned()))` (`evaluator.rs:433-440`). | Closures returning `(types.Value, error)`. No residuals, no per-node location. |
+| Request | `Authorizer::is_authorized(&Request, ..)` clones it (`cedar-policy api.rs:1117`), then the core clones it again: `Evaluator::new(q.clone(), ..)` (`authorizer.rs:89`). | `cedar.Authorize(ps, entities, req)` takes the `Request` by value and builds an `eval.Env` on the stack (`authorize.go:23-29`). |
+| Schema | Not read by `is_authorized`. Used only when building `Entities::from_json*(.., Some(&schema))`, `Context::from_json*` and `Request::new(.., Some(&schema))`. | None. The validator is a separate package that is not called. |
+| Entities | Built once. Ancestors are precomputed at load (transitive closure), so `in` is a hash lookup (`evaluator.rs:829-833`, `is_descendant_of`). Lookup is `HashMap<EntityUID, Arc<Entity>>` with SipHash. | `EntityMap` built once (`json.Unmarshal`), not cloned per call. `in` walks parents on every call (`internal/eval/evalers.go:937-963`, `entityInOne`). |
+| Response | Always builds a `PartialResponse` (six `Vec`s of `(PolicyID, Arc<Annotations>)`, clones `PolicyID` and annotations for each policy, `authorizer.rs:110`), then `concretize()` into `Response` with `Diagnostics`. | Always builds a `Diagnostic` (reasons, errors) (`authorize.go:30-61`). |
+| Authorizer object | `Authorizer::new()` is cheap. Creating it on every call changed nothing (7,317 ns against 7,368 ns). | None. |
+| Short-circuit | None, every policy is evaluated. | None, by design (comment at `authorize.go:33-37`). |
+
+### Allocations per decision
+
+![Allocations and bytes per decision](docs/img/05-allocations.png)
+
+Rust 4.15.0 makes 91 allocations (13.2 KB) per decision for `http_allow_P2_like`, cedar-go makes 14 allocations (832 B).
+Rust was counted with a counting allocator (`--features alloc_count` in `rust/src/main.rs`, which `run.sh` does not build). Go comes from `runtime.MemStats` and is in `logs/run-full-base.log`.
+
+## Where the Rust time goes: an ablation experiment
+
+![Patched copy of cedar-policy-core, before and after](docs/img/06-ablation.png)
+
+> **This is an experiment, not a fix.** It uses a local patched copy of `cedar-policy-core` 4.15.0. The patches were not proposed or tested upstream,
+> and the no-location build drops source locations from error messages. They show where the time goes.
+
+The two steps marked orange in the diagram above were removed one at a time and together (`ablate/ablate.patch`, `http_allow_P2_like`, no schema).
+Together they take the 6-policy case from 7.5 µs to 3.8 µs and 1000 policies from 874 µs to 389 µs.
+Building the condition once alone: 7.5 to 5.7 µs. Skipping the location copy alone: 7.5 to 5.4 µs.
+
+<!-- table:ablation -->
+| patch (mean ns per decision) | 6 policies | 100 policies | 1000 policies |
+|---|---|---|---|
+| none (control) | 7,548 | 86,055 | 873,786 |
+| abl_noloc | 5,385 | 70,579 | 767,368 |
+| abl_cond | 5,690 | 53,979 | 556,623 |
+| both | 3,807 | 34,606 | 388,930 |
+| cedar-go v1.9.4 (for comparison) | 1,429 | 15,980 | 167,340 |
+<!-- /table -->
+
+What remains after both patches is about 2.7x over cedar-go. A sampling profile of the unpatched build points at tree walking with a `Result<PartialValue>` per node,
+`SmolStr` and `Arc` clones and SipHash entity lookups. That split comes from the profile only and was not ablated.
+The profile has 791 samples, so read it as a rough split:
+
+<!-- table:profile -->
+| Rust self time | share of samples |
 |---|---|
-| cedar-go v1.9.4 | 1.4 us per decision |
-| Rust cedar-policy 4.15.0, schema on entities and request | 7.3 us |
-| Rust cedar-policy 4.15.0, no schema anywhere | 7.3 us |
-| Rust cedar-policy 4.11.0, no schema | 8.4 us |
+| `Result::map` | 14.9% |
+| `? (try trait)` | 12.5% |
+| `SmolStr::clone` | 8.5% |
+| `partial_interpret_internal` | 8.5% |
+| `Expr::with_maybe_source_loc` | 4.8% |
+| `Arc drop (atomic decrement)` | 4.7% |
+| `map_err` | 4.6% |
+| `Value::with_maybe_source_loc` | 3.8% |
+<!-- /table -->
 
-The schema hypothesis is not supported by these numbers. `Authorizer::is_authorized` does not read
-the schema, and the Rust time is the same with and without one (7325 ns and 7330 ns in the run
-logged in `logs/`). A schema only costs time when it is used on every call, for example when the
-request or context is built with schema validation per call (about 20 us per call in 4.15.0,
-measured with the `req_per_call_schema` variant under `FULL=1`: 20,493 ns for `http_allow_P2_like` in `logs/run-full-base.log`).
+## What rebuilding things on every call costs
 
-The gap is about 5x and does not shrink with scale: cost grows linearly with the number of policies
-in both engines (1000 policies: cedar-go about 164 us, Rust 4.15.0 about 840 us) and does not depend
-on the number of entities (6, 1,000 and 100,000 entities all within about 2% for Rust 4.15.0 and
-within about 30% for cedar-go (1.4 to 1.8 us)).
+Mean ns per call for `http_allow_P2_like` when part of the work is repeated inside the timed loop. Building the request on every call adds about 1 µs in both engines.
+Parsing JSON or re-loading entities on every call is not, in either engine.
 
-With deeply nested groups the result reverses. A membership check through a chain of 21 groups
-(`deep_allow_P1_actor_depth21`, 1,000 entities):
+<!-- table:variants -->
+| engine | rebuilt on every call | mean ns |
+|---|---|---|
+| cedar-go 1.9.4 | request built once | 1,429 |
+| cedar-go 1.9.4 | request and context rebuilt from values | 2,355 |
+| cedar-go 1.9.4 | request and context parsed from JSON | 3,803 |
+| cedar-go 1.9.4 | entities re-parsed from JSON | 30,075 |
+| Rust 4.15.0 | request built once, no schema | 7,368 |
+| Rust 4.15.0 | Authorizer::new() on every call | 7,317 |
+| Rust 4.15.0 | decode reasons and errors | 7,483 |
+| Rust 4.15.0 | request rebuilt from values | 8,697 |
+| Rust 4.15.0 | request and context parsed from JSON | 14,842 |
+| Rust 4.15.0 | request and context parsed with schema | 20,489 |
+| Rust 4.15.0 | entities re-parsed from JSON | 38,517 |
+<!-- /table -->
 
-| engine | ns per call |
-|---|---|
-| Rust cedar-policy 4.15.0 | 7,222 |
-| Rust cedar-policy 4.11.0 | 8,116 |
-| cedar-go v1.9.4 | 24,946 |
-
-Rust precomputes ancestors when entities are loaded, and cedar-go walks parents on each `in`. The
-cost of building those ancestor sets while loading entities was not measured.
-
-## What it measures
-
-- Mean ns per `is_authorized` / `Authorize` call, with the request, the policy set and the
-  entities built once outside the timed loop. Each run is about 250 ms of calls after a warm-up of
-  half a run. The harness reports the median of 5 runs, and the median of those across passes.
-- p50 and p99 of 50,000 individually timed calls (5,000 in the scaling scenarios). These include the
-  clock read (about 47 ns in Go, about 25 ns in Rust).
-- Both harnesses exit if a decision differs from the expected one in `requests.json`.
-- With `FULL=1`, variants that rebuild parts per call (request from values, request and context
-  parsed from JSON, entities re-parsed, a new `Authorizer` per call, reading the response reasons
-  and errors), and allocations per call for Go.
-
-## What it does not measure
-
-- Time to load or parse entities and policies, other than the "re-parsed every call" variants.
-  The cost of building ancestor sets for 100,000 entities in Rust is not measured.
-- Memory use. Allocations per call are only reported for Go. A counting allocator is in
-  `rust/src/main.rs` (`--features alloc_count`) but `run.sh` does not build it.
-- Other cedar-go versions, other Rust crate features than the defaults, other CPUs, more than one
-  thread, policy templates, extension types, `is_authorized_partial`, the Cedar CLI.
-- Frequency scaling: the VM used gives no control of CPU frequency.
-
-## Prerequisites
-
-- Linux, bash, python3, `taskset` (optional, from util-linux; without it the runs are not pinned).
-- Rust toolchain (tested with rustc/cargo 1.98.1) and network access to crates.io on first build.
-- Go 1.26 or newer (tested with 1.27.3) and network access to the Go module proxy or to GitHub
-  (modules: cedar-go v1.9.4 and its two indirect dependencies, locked in `go/go.sum`).
-- About 1.5 GB of disk for the build directories (about 3 GB with `ablate/ablate.sh`), about 15 MB for the generated 100,000-entity data.
-
-## Versions
-
-| component | version |
-|---|---|
-| cedar-go | v1.9.4 (`go/go.mod`) |
-| cedar-policy | 4.15.0 and 4.11.0, pinned with `=` and with committed lock files in `rust/locks/` |
-| Rust | 1.98.1, release profile with `lto = true`, `codegen-units = 1` |
-| Go | 1.27.3, `GOMAXPROCS=1` set by the pinned CPU |
-
-## Run it
+## Reproduce it
 
 ```bash
 git clone https://github.com/csantanapr/cedar-rust-vs-go-bench
@@ -88,13 +178,9 @@ cd cedar-rust-vs-go-bench
 ./run.sh
 ```
 
-`run.sh` generates the 100,000-entity input if needed, builds the Go harness and the Rust
-harness for both cedar-policy versions (about 6 minutes for both Rust versions, cold), pins everything to vCPU 2,
-runs 3 passes one after another, and prints tables: base scenario mean ns for every request,
-median / min / max / p50 / p99 for `http_allow_P2_like`, scaling, and depth-21 membership. The tables are also
-written to `results/summary.md`, raw rows to `results/pass<N>-*.tsv`.
-
-Options (environment variables):
+`run.sh` generates the 100,000-entity input if needed, builds the Go harness and the Rust harness for both cedar-policy versions (about 6 minutes for both Rust versions, cold),
+pins everything to vCPU 2, runs 3 passes one after another, and prints tables: base scenario mean ns for every request, median / min / max / p50 / p99 for `http_allow_P2_like`, scaling, and depth-21 membership.
+The tables are also written to `results/summary.md`, raw rows to `results/pass<N>-*.tsv`.
 
 | variable | default | meaning |
 |---|---|---|
@@ -105,10 +191,8 @@ Options (environment variables):
 | `RUST_VERSIONS` | `4.15.0 4.11.0` | cedar-policy versions to build and run |
 | `SKIP_BUILD` | 0 | `1` reuses `build/` |
 
-Schema on and off for Rust are the two variants `schema_all` (schema on entities and request) and
-`noschema_all` (no schema anywhere). Both are in the default run. `FULL=1` adds schema on entities
-only (`ents_schema_req_none`), schema on the request only (`ents_none_req_schema`) and per-call
-schema use. cedar-go has no schema step in this path.
+Schema on and off for Rust are the two variants `schema_all` (schema on entities and request) and `noschema_all` (no schema anywhere). Both are in the default run.
+`FULL=1` adds schema on entities only (`ents_schema_req_none`), schema on the request only (`ents_none_req_schema`) and the per-call variants in the table above.
 
 One cell by hand, after `./run.sh`:
 
@@ -118,18 +202,84 @@ taskset -c 2 build/bench-rust-4.15.0 -data data/base -scenario base -ver 4.15.0 
   -variants noschema_all,schema_all -only http_allow_P2_like
 ```
 
-### Network note
+The ablation: `./ablate/ablate.sh` copies the 4.15.0 source from your cargo registry into `build/ablate/` (the registry is not modified), applies `ablate/ablate.patch` there,
+builds four binaries (`none` is the unpatched control built the same way) and runs them at the same time on four consecutive vCPUs starting at `CPU`.
+Set `SEQUENTIAL=1` to run them one after another. Patch features: `abl_noloc` skips the per-node source-location copy in `Evaluator::partial_interpret`,
+`abl_cond` builds each policy's condition `Expr` once (a thread-local cache keyed by the template pointer).
 
-If the default Go module proxy is not reachable from your network, set
-`GOPROXY=direct GOSUMDB=off` for the build. The runs in `logs/` used
-`GOTOOLCHAIN=local GOPROXY=direct GOSUMDB=off`.
+If the default Go module proxy is not reachable from your network, set `GOPROXY=direct GOSUMDB=off`. The runs in `logs/` used `GOTOOLCHAIN=local GOPROXY=direct GOSUMDB=off`.
+
+Prerequisites: Linux, bash, python3, `taskset` (optional, from util-linux; without it the runs are not pinned), a Rust toolchain (tested with 1.98.1) and Go 1.26 or newer (tested with 1.27.3),
+with network access to crates.io and the Go modules on the first build. About 1.5 GB of disk for the build directories (about 3 GB with the ablation) and about 15 MB for the generated 100,000-entity data.
+
+| component | version |
+|---|---|
+| cedar-go | v1.9.4 (`go/go.mod`) |
+| cedar-policy | 4.15.0 and 4.11.0, pinned with `=` and with committed lock files in `rust/locks/` |
+| Rust | 1.98.1, release profile with `lto = true`, `codegen-units = 1` |
+| Go | 1.27.3, `GOMAXPROCS=1` set by the pinned CPU |
+
+### Charts and the number check
+
+The charts are drawn from the measured numbers by a script, and a second script fails if this README disagrees with them.
+
+```bash
+pip install -r scripts/requirements-charts.txt
+python3 scripts/make_charts.py          # rewrites docs/img/*.png from docs/data/results.json and logs/
+python3 scripts/check_readme.py         # exits 1 if a number or table in this README differs from the data
+python3 scripts/check_readme.py --update   # regenerates the tables between the table markers
+```
+
+`docs/data/results.json` holds the numbers of the original measurement pass (the headline results above).
+`logs/run-fresh-clone.log` and `logs/run-ablate.log` are an independent re-run and are read directly.
+
+## How the original pass and the re-run compare
+
+The headline numbers above come from the original pass. The same benchmark was then run again from a fresh clone (`PASSES=2 ./run.sh`, exit 0, `logs/run-fresh-clone.log`, `logs/run-ablate.log`).
+The two agree within the 10% noise of a shared VM, and the ratios are stable.
+
+<!-- table:rerun -->
+| mean ns per decision | original pass | re-run | difference |
+|---|---|---|---|
+| `http_allow_P2_like`, cedar-go v1.9.4 | 1,429 | 1,430 | +0.1% |
+| `http_allow_P2_like`, Rust 4.15.0 schema | 7,351 | 7,325 | -0.4% |
+| `http_allow_P2_like`, Rust 4.15.0 no schema | 7,368 | 7,330 | -0.5% |
+| `http_allow_P2_like`, Rust 4.11.0 no schema | 8,523 | 8,429 | -1.1% |
+| 1000 policies, cedar-go v1.9.4 | 167,340 | 164,225 | -1.9% |
+| 1000 policies, Rust 4.15.0 no schema | 833,430 | 843,504 | +1.2% |
+| depth 21, 1,000 entities, cedar-go v1.9.4 | 24,792 | 24,946 | +0.6% |
+| depth 21, 1,000 entities, Rust 4.15.0 no schema | 7,320 | 7,223 | -1.3% |
+<!-- /table -->
+
+Ablation in the re-run (median ns per call, `http_allow_P2_like`, no schema; `logs/run-ablate.log`):
+
+<!-- table:ablate_rerun -->
+| patch | 6 policies | 100 policies | 1000 policies |
+|---|---|---|---|
+| none | 7,393 | 83,205 | 859,117 |
+| noloc | 5,521 | 66,601 | 687,793 |
+| cond | 5,638 | 54,439 | 537,698 |
+| both | 3,772 | 34,593 | 380,879 |
+<!-- /table -->
+
+## What was not tested
+
+| Not tested | Why it matters |
+|---|---|
+| More than one full pass for the headline numbers | The 5 runs in each cell share one process. A sequential Rust run gave 6.6 µs for `http_allow_P2_like` where the concurrent pass gave 7.35 µs. Treat absolute numbers as plus or minus 10% and the ratios as more stable. |
+| CPU frequency | The VM gives no control of it. |
+| Other machines, OSes, macOS and arm64 | Everything ran on one AMD EPYC VM type with Linux. |
+| Time to load 100,000 entities into Rust (the ancestor closure), and memory use beyond allocations per call | The deep-nesting win for Rust does not include this cost. |
+| Other cedar-go versions, non-default `cedar-policy` cargo features, GOMAXPROCS above 1, templates, extension types, `is_authorized_partial`, the Cedar CLI | Only the library API in the harnesses was called. Calling it differently, for example through the CLI that parses files on every call, gives different numbers. |
+| The ablation patches against other `cedar-policy-core` versions, or upstream | They are local experiments. |
+| A `perf` flame graph | `perf` was not available. The Rust profile has few samples. |
+| The split of what remains after both patches | Inferred from the profile, not ablated. |
+| The original pass's raw logs | They are not in this repository. The re-run logs are, and the numbers of the original pass are in `docs/data/results.json`. The allocation counts for Rust come from the original pass only. |
 
 ## Inputs
 
-`inputs/` holds the three source files: `policies.cedar` (6 policies, `P1` to `P6`),
-`entities.json` and `substrate.cedarschema`. `scripts/gen_data.py` writes `data/<scenario>/`
-(`policies.cedar`, `entities.json`, `requests.json`) and is deterministic: regenerating gives the same
-files. Everything except `data/e100k/` is committed.
+`inputs/` holds the three source files: `policies.cedar` (6 policies, `P1` to `P6`), `entities.json` and `substrate.cedarschema`.
+`scripts/gen_data.py` writes `data/<scenario>/` (`policies.cedar`, `entities.json`, `requests.json`) and is deterministic. Everything except `data/e100k/` is committed.
 
 | scenario | policies | entities |
 |---|---|---|
@@ -138,89 +288,17 @@ files. Everything except `data/e100k/` is committed.
 | p100, p1000 | 100 / 1,000: extra policies that never match, half use `principal in team-a` | 6 |
 | p100e1k | 100 | 1,000 |
 
-The schema differs from `inputs/substrate.cedarschema` by one line, `entity Atespace in [Atespace];`,
-so the nested chain is schema-valid.
+The schema differs from `inputs/substrate.cedarschema` by one line, `entity Atespace in [Atespace];`, so the nested chain is schema-valid.
 
-Requests: `http_allow_P1_GET`, `http_allow_P2_like` (a `like` pattern), `http_deny_DELETE` (no
-permit), `cred_allow_P3`, `cred_deny_forbid_P4` (forbid wins), `member_allow_P6_user_in_group`
-(`principal in`, `resource in`, `action in [..]`). Scenarios with nesting add
-`deep_allow_P1_actor_depth21` and `deep_allow_P6_user_depth21`.
+Requests: `http_allow_P1_GET`, `http_allow_P2_like` (a `like` pattern), `http_deny_DELETE` (no permit), `cred_allow_P3`, `cred_deny_forbid_P4` (forbid wins),
+`member_allow_P6_user_in_group` (`principal in`, `resource in`, `action in [..]`). Scenarios with nesting add `deep_allow_P1_actor_depth21` and `deep_allow_P6_user_depth21`.
 
-## Ablation experiment (not a fix)
+## How it measures
 
-`ablate/ablate.patch` is a patch against the published `cedar-policy-core` 4.15.0 source. It adds
-two cargo features to a copy of the crate to see where the Rust time goes:
-
-- `abl_noloc`: skip the per-node source-location copy in `Evaluator::partial_interpret`. This drops
-  source locations from error messages.
-- `abl_cond`: build each policy's condition `Expr` once (a thread-local cache keyed by the
-  template pointer) instead of on every `Policy::condition()` call.
-
-These are experiments to attribute time. They have not been proposed or tested upstream and are not
-safe to use as they are.
-
-```bash
-./ablate/ablate.sh
-```
-
-The script copies the 4.15.0 source from your cargo registry into `build/ablate/` (the registry
-itself is not modified), applies the patch there, builds four binaries (`none` is the unpatched
-control built the same way) and runs `http_allow_P2_like` without a schema on base, p100 and p1000.
-The four run at the same time on four consecutive vCPUs starting at `CPU`; set `SEQUENTIAL=1` to run them one after another.
-Output: `results/ablate-<name>.tsv` and a summary table.
-
-Result of one run (median ns per call, `http_allow_P2_like`, no schema; `logs/run-ablate.log`):
-
-| patch | base (6 policies) | p100 | p1000 |
-|---|---|---|---|
-| none (control) | 7393 | 83205 | 859117 |
-| `abl_noloc` | 5521 | 66601 | 687793 |
-| `abl_cond` | 5638 | 54439 | 537698 |
-| both | 3772 | 34593 | 380879 |
-
-What is left after both patches (about 2.7x cedar-go at 6 policies) is tree walking with a `Result<PartialValue>` per node, `SmolStr` and `Arc` clones and SipHash entity lookups. That part is read from a sampling profile in the original investigation and was not ablated.
-
-## Expected output ranges
-
-These are the numbers from the two-pass run in `logs/run-fresh-clone.log` (median ns per call,
-`http_allow_P2_like`, base scenario). Expect about plus or minus 10% on a shared VM, and treat the ratio
-between engines as more stable than the absolute values.
-
-| engine | median ns | p99 ns |
-|---|---|---|
-| cedar-go v1.9.4 | 1430 | 3260 |
-| Rust 4.15.0, schema_all | 7325 | 7845 |
-| Rust 4.15.0, noschema_all | 7330 | 7855 |
-| Rust 4.11.0, noschema_all | 8429 | 9035 |
-
-Scaling, median of the six base requests, mean ns per call:
-
-| engine | base | e1k | e100k | p100 | p1000 | p100e1k |
-|---|---|---|---|---|---|---|
-| cedar-go v1.9.4 | 1404 | 1498 | 1835 | 15813 | 164225 | 17128 |
-| Rust 4.15.0, schema | 6993 | 7110 | 7129 | 79778 | 840262 | 79571 |
-| Rust 4.15.0, no schema | 7018 | 7121 | 7131 | 79146 | 843504 | 79740 |
-| Rust 4.11.0, no schema | 8059 | 7953 | 8104 | 91312 | 922596 | 91096 |
-
-Depth-21 membership, `deep_allow_P1_actor_depth21`, mean ns per call:
-
-| engine | e1k | e100k | p100e1k |
-|---|---|---|---|
-| cedar-go v1.9.4 | 24946 | 29916 | 611169 |
-| Rust 4.15.0 (no schema) | 7223 | 7255 | 88091 |
-| Rust 4.11.0 (no schema) | 8116 | 8246 | 99830 |
-
-Across all six base requests cedar-go is 1.2 to 1.5 us and Rust 4.15.0 is 5.7 to 7.4 us.
-
-## Limits
-
-- One machine, shared with other work, no CPU frequency control. A sequential run and a
-  concurrent run of the same Rust build differed by about 10% in earlier trials of the original investigation.
-- The harness calls the Rust library API directly. Calling it differently, for example through the
-  CLI, which parses files on every call, gives different numbers.
-- The policy set is small and the same policies are used for every scenario; the extra policies in
-  p100 and p1000 never match and are cheap to reject, so those rows measure per-policy overhead,
-  not heavy conditions.
+Mean ns per `is_authorized` / `Authorize` call, with the request, the policy set and the entities built once outside the timed loop.
+Each run is about 250 ms of calls after a warm-up of half a run. The harness reports the median of 5 runs, and the median of those across passes.
+p50 and p99 come from 50,000 individually timed calls (5,000 in the scaling scenarios) and include the clock read (about 47 ns in Go, about 25 ns in Rust).
+Both harnesses exit if a decision differs from the expected one in `requests.json`.
 
 ## Layout
 
@@ -230,9 +308,11 @@ go/                  cedar-go harness
 rust/                cedar-policy harness (Cargo.toml.in, per-version lock files)
 inputs/              source policies, entities, schema
 data/                generated scenarios (e100k is generated by run.sh)
-scripts/             gen_data.py, summarize.py
+scripts/             gen_data.py, summarize.py, make_charts.py, check_readme.py
+docs/img/            the charts in this README
+docs/data/           the numbers the charts and the README check read
 ablate/              ablate.patch, ablate.sh
-logs/                logs of the runs quoted above
+logs/                logs of the re-run quoted above
 ```
 
 ## License

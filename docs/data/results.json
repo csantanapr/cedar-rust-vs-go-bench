@@ -1,0 +1,69 @@
+{
+  "_note": "Original measurement pass (one full pass, mean ns per call, median of 5 runs inside each process). The per-decision chart and the re-run table are not stored here: they are read from logs/run-fresh-clone.log.",
+  "p2_base": {
+    "go_1.9.4": 1429,
+    "rust_4.15.0_schema_all": 7351,
+    "rust_4.15.0_noschema_all": 7368,
+    "rust_4.15.0_schema_entities_only": 7310,
+    "rust_4.15.0_schema_request_only": 7360,
+    "rust_4.11.0_schema_all": 8448,
+    "rust_4.11.0_noschema_all": 8523
+  },
+  "p2_per_call_variants": [
+    ["cedar-go 1.9.4", "request built once", 1429],
+    ["cedar-go 1.9.4", "request and context rebuilt from values", 2355],
+    ["cedar-go 1.9.4", "request and context parsed from JSON", 3803],
+    ["cedar-go 1.9.4", "entities re-parsed from JSON", 30075],
+    ["Rust 4.15.0", "request built once, no schema", 7368],
+    ["Rust 4.15.0", "Authorizer::new() on every call", 7317],
+    ["Rust 4.15.0", "decode reasons and errors", 7483],
+    ["Rust 4.15.0", "request rebuilt from values", 8697],
+    ["Rust 4.15.0", "request and context parsed from JSON", 14842],
+    ["Rust 4.15.0", "request and context parsed with schema", 20489],
+    ["Rust 4.15.0", "entities re-parsed from JSON", 38517]
+  ],
+  "scaling_policies": {
+    "labels": ["6", "100", "1000"],
+    "go_1.9.4": [1402, 15980, 167340],
+    "rust_4.15.0_schema": [6948, 81046, 882388],
+    "rust_4.15.0_noschema": [7006, 80058, 833430],
+    "rust_4.11.0_noschema": [8244, 92910, 932170]
+  },
+  "scaling_entities": {
+    "labels": ["6", "1,000", "100,000"],
+    "go_1.9.4": [1402, 1503, 1760],
+    "rust_4.15.0_noschema": [7006, 7040, 7414]
+  },
+  "depth21": {
+    "scenarios": ["1,000 entities", "100,000 entities", "100 policies, 1,000 entities"],
+    "go_P1": [24792, 28224, 612251],
+    "go_P6": [24597, 28316, 604351],
+    "rust_4.15.0_P1": [7320, 7598, 86434],
+    "rust_4.15.0_P6": [6003, 6263, 77414]
+  },
+  "alloc": {
+    "rust_4.15.0": {"allocs": 91, "bytes_kb": 13.2},
+    "go_1.9.4": {"allocs": 14, "bytes": 832}
+  },
+  "ablation": {
+    "columns": ["6 policies", "100 policies", "1000 policies"],
+    "rows": [
+      ["none (control)", [7548, 86055, 873786]],
+      ["abl_noloc", [5385, 70579, 767368]],
+      ["abl_cond", [5690, 53979, 556623]],
+      ["both", [3807, 34606, 388930]]
+    ],
+    "go_base": 1429
+  },
+  "profile_samples": 791,
+  "profile_rust_self_percent": [
+    ["Result::map", 14.9],
+    ["? (try trait)", 12.5],
+    ["SmolStr::clone", 8.5],
+    ["partial_interpret_internal", 8.5],
+    ["Expr::with_maybe_source_loc", 4.8],
+    ["Arc drop (atomic decrement)", 4.7],
+    ["map_err", 4.6],
+    ["Value::with_maybe_source_loc", 3.8]
+  ]
+}
