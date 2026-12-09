@@ -1,0 +1,140 @@
+== pass 1 of 1
+### Base scenario: mean ns/call (median of runs; median over passes 1)
+
+| engine | variant | http allow P1 GET | http allow P2 like | http deny DELETE | cred allow P3 | cred deny forbid P4 | member allow P6 user in group | allocs/call | B/call |
+|---|---|---|---|---|---|---|---|---|---|
+| cedar-go-1.9.4 | authorize | 1393 | 1430 | 1317 | 1447 | 1493 | 1233 | 14 | 832 |
+| cedar-go-1.9.4 | authorize_decode | 1400 | 1444 | 1331 | 1467 | 1519 | 1242 | 14 | 832 |
+| cedar-go-1.9.4 | req_per_call_struct | 2257 | 2326 | 2198 | 1889 | 1944 | 1266 | 27 | 1648 |
+| cedar-go-1.9.4 | req_per_call_json | 3678 | 3767 | 3664 | 2856 | 2916 | 1798 | 37 | 2112 |
+| cedar-go-1.9.4 | entities_json_per_call | 30009 | 30024 | 30368 | 30122 | 30168 | 29800 | 199 | 11385 |
+| cedar-policy-4.11.0 | schema_all | 7951 | 8355 | 7597 | 8023 | 8150 | 6628 | nan | nan |
+| cedar-policy-4.11.0 | noschema_all | 8085 | 8383 | 7601 | 8173 | 8182 | 6613 | nan | nan |
+| cedar-policy-4.11.0 | ents_schema_req_none | 8080 | 8315 | 7617 | 8082 | 8147 | 6671 | nan | nan |
+| cedar-policy-4.11.0 | ents_none_req_schema | 8058 | 8320 | 7644 | 8205 | 8130 | 6632 | nan | nan |
+| cedar-policy-4.11.0 | decode | 8075 | 8399 | 7630 | 8256 | 8357 | 6785 | nan | nan |
+| cedar-policy-4.11.0 | req_per_call_parse | 38369 | 38267 | 37596 | 35931 | 36598 | 30863 | nan | nan |
+| cedar-policy-4.11.0 | req_per_call_struct | 9063 | 9518 | 8799 | 8650 | 8716 | 6846 | nan | nan |
+| cedar-policy-4.11.0 | req_per_call_schema | 51126 | 51711 | 51244 | 45539 | 45809 | 38320 | nan | nan |
+| cedar-policy-4.11.0 | authorizer_per_call | 8071 | 8394 | 7650 | 8067 | 8197 | 6603 | nan | nan |
+| cedar-policy-4.11.0 | ents_per_call | 39957 | 40687 | 39388 | 40551 | 40087 | 38874 | nan | nan |
+| cedar-policy-4.15.0 | schema_all | 7009 | 7354 | 6746 | 7061 | 7186 | 5879 | nan | nan |
+| cedar-policy-4.15.0 | noschema_all | 7090 | 7513 | 6687 | 7048 | 7116 | 5793 | nan | nan |
+| cedar-policy-4.15.0 | ents_schema_req_none | 7040 | 7565 | 6754 | 7026 | 7166 | 5905 | nan | nan |
+| cedar-policy-4.15.0 | ents_none_req_schema | 7024 | 7411 | 6673 | 7119 | 7146 | 5738 | nan | nan |
+| cedar-policy-4.15.0 | decode | 7101 | 7488 | 6613 | 7100 | 7479 | 6125 | nan | nan |
+| cedar-policy-4.15.0 | req_per_call_parse | 14970 | 15473 | 14843 | 12092 | 12183 | 8523 | nan | nan |
+| cedar-policy-4.15.0 | req_per_call_struct | 8329 | 8669 | 8103 | 7800 | 7852 | 5976 | nan | nan |
+| cedar-policy-4.15.0 | req_per_call_schema | 20519 | 20493 | 20209 | 14218 | 13962 | 8778 | nan | nan |
+| cedar-policy-4.15.0 | authorizer_per_call | 6958 | 7251 | 6638 | 7026 | 7071 | 5783 | nan | nan |
+| cedar-policy-4.15.0 | ents_per_call | 38586 | 38660 | 37980 | 38041 | 38386 | 36942 | nan | nan |
+
+### Base scenario, request http_allow_P2_like: median / min / max of runs, per-call p50 / p99 (ns)
+
+| engine | variant | median | min | max | p50 | p99 |
+|---|---|---|---|---|---|---|
+| cedar-go-1.9.4 | authorize | 1430 | 1424 | 1443 | 1230 | 3280 |
+| cedar-go-1.9.4 | authorize_decode | 1444 | 1436 | 1456 | 1240 | 3280 |
+| cedar-go-1.9.4 | req_per_call_struct | 2326 | 2317 | 2335 | 1910 | 4540 |
+| cedar-go-1.9.4 | req_per_call_json | 3767 | 3751 | 3814 | 3200 | 6120 |
+| cedar-go-1.9.4 | entities_json_per_call | 30024 | 29911 | 30090 | 26230 | 70410 |
+| cedar-policy-4.11.0 | schema_all | 8355 | 8351 | 8359 | 8351 | 8950 |
+| cedar-policy-4.11.0 | noschema_all | 8383 | 8380 | 8416 | 8431 | 9050 |
+| cedar-policy-4.11.0 | ents_schema_req_none | 8315 | 8308 | 8319 | 8320 | 8990 |
+| cedar-policy-4.11.0 | ents_none_req_schema | 8320 | 8294 | 8418 | 8300 | 8990 |
+| cedar-policy-4.11.0 | decode | 8399 | 8385 | 8404 | 8430 | 8980 |
+| cedar-policy-4.11.0 | req_per_call_parse | 38267 | 38228 | 38322 | 38371 | 41711 |
+| cedar-policy-4.11.0 | req_per_call_struct | 9518 | 9512 | 9520 | 9500 | 10170 |
+| cedar-policy-4.11.0 | req_per_call_schema | 51711 | 51703 | 51793 | 51520 | 55100 |
+| cedar-policy-4.11.0 | authorizer_per_call | 8394 | 8391 | 8397 | 8360 | 8950 |
+| cedar-policy-4.11.0 | ents_per_call | 40687 | 40503 | 40796 | 39660 | 42670 |
+| cedar-policy-4.15.0 | schema_all | 7354 | 7348 | 7396 | 7360 | 7920 |
+| cedar-policy-4.15.0 | noschema_all | 7513 | 7500 | 7516 | 7520 | 8080 |
+| cedar-policy-4.15.0 | ents_schema_req_none | 7565 | 7559 | 7567 | 7700 | 8220 |
+| cedar-policy-4.15.0 | ents_none_req_schema | 7411 | 7405 | 7486 | 7410 | 7920 |
+| cedar-policy-4.15.0 | decode | 7488 | 7483 | 9038 | 7560 | 8400 |
+| cedar-policy-4.15.0 | req_per_call_parse | 15473 | 15287 | 15479 | 15380 | 16480 |
+| cedar-policy-4.15.0 | req_per_call_struct | 8669 | 8662 | 8781 | 8680 | 9350 |
+| cedar-policy-4.15.0 | req_per_call_schema | 20493 | 20437 | 23503 | 20401 | 24450 |
+| cedar-policy-4.15.0 | authorizer_per_call | 7251 | 7248 | 7253 | 7340 | 7880 |
+| cedar-policy-4.15.0 | ents_per_call | 38660 | 38617 | 38879 | 38680 | 41860 |
+
+### Scaling (mean ns/call, median over requests that exist in every scenario; p99 of http_allow_P2_like)
+
+| engine | variant | base |
+|---|---|---|
+
+### Deep-membership requests (depth-21 chain), mean ns/call
+
+| engine | variant | scenario | deep_allow_P1_actor_depth21 | deep_allow_P6_user_depth21 |
+|---|---|---|---|---|
+EXIT 0
+### Base scenario: mean ns/call (median of runs; median over passes 1)
+
+| engine | variant | http allow P1 GET | http allow P2 like | http deny DELETE | cred allow P3 | cred deny forbid P4 | member allow P6 user in group | allocs/call | B/call |
+|---|---|---|---|---|---|---|---|---|---|
+| cedar-go-1.9.4 | authorize | 1393 | 1430 | 1317 | 1447 | 1493 | 1233 | 14 | 832 |
+| cedar-go-1.9.4 | authorize_decode | 1400 | 1444 | 1331 | 1467 | 1519 | 1242 | 14 | 832 |
+| cedar-go-1.9.4 | req_per_call_struct | 2257 | 2326 | 2198 | 1889 | 1944 | 1266 | 27 | 1648 |
+| cedar-go-1.9.4 | req_per_call_json | 3678 | 3767 | 3664 | 2856 | 2916 | 1798 | 37 | 2112 |
+| cedar-go-1.9.4 | entities_json_per_call | 30009 | 30024 | 30368 | 30122 | 30168 | 29800 | 199 | 11385 |
+| cedar-policy-4.11.0 | schema_all | 7951 | 8355 | 7597 | 8023 | 8150 | 6628 | nan | nan |
+| cedar-policy-4.11.0 | noschema_all | 8085 | 8383 | 7601 | 8173 | 8182 | 6613 | nan | nan |
+| cedar-policy-4.11.0 | ents_schema_req_none | 8080 | 8315 | 7617 | 8082 | 8147 | 6671 | nan | nan |
+| cedar-policy-4.11.0 | ents_none_req_schema | 8058 | 8320 | 7644 | 8205 | 8130 | 6632 | nan | nan |
+| cedar-policy-4.11.0 | decode | 8075 | 8399 | 7630 | 8256 | 8357 | 6785 | nan | nan |
+| cedar-policy-4.11.0 | req_per_call_parse | 38369 | 38267 | 37596 | 35931 | 36598 | 30863 | nan | nan |
+| cedar-policy-4.11.0 | req_per_call_struct | 9063 | 9518 | 8799 | 8650 | 8716 | 6846 | nan | nan |
+| cedar-policy-4.11.0 | req_per_call_schema | 51126 | 51711 | 51244 | 45539 | 45809 | 38320 | nan | nan |
+| cedar-policy-4.11.0 | authorizer_per_call | 8071 | 8394 | 7650 | 8067 | 8197 | 6603 | nan | nan |
+| cedar-policy-4.11.0 | ents_per_call | 39957 | 40687 | 39388 | 40551 | 40087 | 38874 | nan | nan |
+| cedar-policy-4.15.0 | schema_all | 7009 | 7354 | 6746 | 7061 | 7186 | 5879 | nan | nan |
+| cedar-policy-4.15.0 | noschema_all | 7090 | 7513 | 6687 | 7048 | 7116 | 5793 | nan | nan |
+| cedar-policy-4.15.0 | ents_schema_req_none | 7040 | 7565 | 6754 | 7026 | 7166 | 5905 | nan | nan |
+| cedar-policy-4.15.0 | ents_none_req_schema | 7024 | 7411 | 6673 | 7119 | 7146 | 5738 | nan | nan |
+| cedar-policy-4.15.0 | decode | 7101 | 7488 | 6613 | 7100 | 7479 | 6125 | nan | nan |
+| cedar-policy-4.15.0 | req_per_call_parse | 14970 | 15473 | 14843 | 12092 | 12183 | 8523 | nan | nan |
+| cedar-policy-4.15.0 | req_per_call_struct | 8329 | 8669 | 8103 | 7800 | 7852 | 5976 | nan | nan |
+| cedar-policy-4.15.0 | req_per_call_schema | 20519 | 20493 | 20209 | 14218 | 13962 | 8778 | nan | nan |
+| cedar-policy-4.15.0 | authorizer_per_call | 6958 | 7251 | 6638 | 7026 | 7071 | 5783 | nan | nan |
+| cedar-policy-4.15.0 | ents_per_call | 38586 | 38660 | 37980 | 38041 | 38386 | 36942 | nan | nan |
+
+### Base scenario, request http_allow_P2_like: median / min / max of runs, per-call p50 / p99 (ns)
+
+| engine | variant | median | min | max | p50 | p99 |
+|---|---|---|---|---|---|---|
+| cedar-go-1.9.4 | authorize | 1430 | 1424 | 1443 | 1230 | 3280 |
+| cedar-go-1.9.4 | authorize_decode | 1444 | 1436 | 1456 | 1240 | 3280 |
+| cedar-go-1.9.4 | req_per_call_struct | 2326 | 2317 | 2335 | 1910 | 4540 |
+| cedar-go-1.9.4 | req_per_call_json | 3767 | 3751 | 3814 | 3200 | 6120 |
+| cedar-go-1.9.4 | entities_json_per_call | 30024 | 29911 | 30090 | 26230 | 70410 |
+| cedar-policy-4.11.0 | schema_all | 8355 | 8351 | 8359 | 8351 | 8950 |
+| cedar-policy-4.11.0 | noschema_all | 8383 | 8380 | 8416 | 8431 | 9050 |
+| cedar-policy-4.11.0 | ents_schema_req_none | 8315 | 8308 | 8319 | 8320 | 8990 |
+| cedar-policy-4.11.0 | ents_none_req_schema | 8320 | 8294 | 8418 | 8300 | 8990 |
+| cedar-policy-4.11.0 | decode | 8399 | 8385 | 8404 | 8430 | 8980 |
+| cedar-policy-4.11.0 | req_per_call_parse | 38267 | 38228 | 38322 | 38371 | 41711 |
+| cedar-policy-4.11.0 | req_per_call_struct | 9518 | 9512 | 9520 | 9500 | 10170 |
+| cedar-policy-4.11.0 | req_per_call_schema | 51711 | 51703 | 51793 | 51520 | 55100 |
+| cedar-policy-4.11.0 | authorizer_per_call | 8394 | 8391 | 8397 | 8360 | 8950 |
+| cedar-policy-4.11.0 | ents_per_call | 40687 | 40503 | 40796 | 39660 | 42670 |
+| cedar-policy-4.15.0 | schema_all | 7354 | 7348 | 7396 | 7360 | 7920 |
+| cedar-policy-4.15.0 | noschema_all | 7513 | 7500 | 7516 | 7520 | 8080 |
+| cedar-policy-4.15.0 | ents_schema_req_none | 7565 | 7559 | 7567 | 7700 | 8220 |
+| cedar-policy-4.15.0 | ents_none_req_schema | 7411 | 7405 | 7486 | 7410 | 7920 |
+| cedar-policy-4.15.0 | decode | 7488 | 7483 | 9038 | 7560 | 8400 |
+| cedar-policy-4.15.0 | req_per_call_parse | 15473 | 15287 | 15479 | 15380 | 16480 |
+| cedar-policy-4.15.0 | req_per_call_struct | 8669 | 8662 | 8781 | 8680 | 9350 |
+| cedar-policy-4.15.0 | req_per_call_schema | 20493 | 20437 | 23503 | 20401 | 24450 |
+| cedar-policy-4.15.0 | authorizer_per_call | 7251 | 7248 | 7253 | 7340 | 7880 |
+| cedar-policy-4.15.0 | ents_per_call | 38660 | 38617 | 38879 | 38680 | 41860 |
+
+### Scaling (mean ns/call, median over requests that exist in every scenario; p99 of http_allow_P2_like)
+
+| engine | variant | base |
+|---|---|---|
+
+### Deep-membership requests (depth-21 chain), mean ns/call
+
+| engine | variant | scenario | deep_allow_P1_actor_depth21 | deep_allow_P6_user_depth21 |
+|---|---|---|---|---|

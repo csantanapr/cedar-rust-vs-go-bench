@@ -1,0 +1,587 @@
+    Updating crates.io index
+     Locking 150 packages to latest compatible versions
+      Adding generic-array v0.14.7 (available: v0.14.9)
+ Downloading crates ...
+  Downloaded jiff-static v1.1.1
+patching file Cargo.toml
+patching file src/ast/policy.rs
+patching file src/evaluator.rs
+== build none
+     Locking 1 package to latest compatible version
+      Adding cedar-policy-core v4.15.0 (<repo>/build/ablate/cedar-policy-core)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling memchr v2.8.4
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.230
+   Compiling version_check v0.9.5
+   Compiling regex-syntax v0.8.12
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling aho-corasick v1.1.5
+   Compiling rustversion v1.0.23
+   Compiling parking_lot_core v0.9.12
+   Compiling object v0.39.1
+   Compiling cc v1.13.0
+   Compiling syn v3.0.10
+   Compiling scopeguard v1.2.0
+   Compiling serde v1.0.230
+   Compiling regex-automata v0.4.19
+   Compiling smallvec v1.16.6
+   Compiling cfg-if v1.0.5
+   Compiling lock_api v0.4.14
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling strsim v0.11.1
+   Compiling ident_case v1.0.1
+   Compiling hashbrown v0.17.2
+   Compiling siphasher v1.0.4
+   Compiling equivalent v1.0.3
+   Compiling digest v0.10.7
+   Compiling parking_lot v0.12.5
+   Compiling phf_shared v0.11.3
+   Compiling zmij v1.0.23
+   Compiling term v1.2.1
+   Compiling indexmap v2.14.2
+   Compiling fixedbitset v0.5.9
+   Compiling log v0.4.35
+   Compiling new_debug_unreachable v1.0.6
+   Compiling bit-vec v0.8.0
+   Compiling autocfg v1.5.1
+   Compiling same-file v1.0.6
+   Compiling precomputed-hash v0.1.1
+   Compiling keccak v0.1.6
+   Compiling either v1.19.0
+   Compiling string_cache v0.8.9
+   Compiling sha3 v0.10.9
+   Compiling itertools v0.14.0
+   Compiling walkdir v2.5.1
+   Compiling num-traits v0.2.19
+   Compiling petgraph v0.7.1
+   Compiling bit-set v0.8.0
+   Compiling ena v0.14.4
+   Compiling ascii-canvas v4.0.0
+   Compiling pico-args v0.5.0
+   Compiling darling_core v0.24.1
+   Compiling lalrpop-util v0.22.2
+   Compiling regex v1.13.2
+   Compiling unicode-xid v0.2.6
+   Compiling ar_archive_writer v0.5.5
+   Compiling serde_json v1.0.157
+   Compiling serde_derive v1.0.230
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling psm v0.1.32
+   Compiling lalrpop v0.22.2
+   Compiling stacker v0.1.25
+   Compiling syn v2.0.119
+   Compiling darling_macro v0.24.1
+   Compiling foldhash v0.2.0
+   Compiling itoa v1.0.19
+   Compiling darling v0.24.1
+   Compiling fnv v1.0.7
+   Compiling ref-cast v1.0.27
+   Compiling thiserror v2.0.21
+   Compiling tinyvec v1.13.3
+   Compiling logos-codegen v0.16.2
+   Compiling serde_with_macros v3.25.0
+   Compiling unicode-normalization v0.1.26
+   Compiling miette-derive v7.6.0
+   Compiling enum-ordinalize v4.4.2
+   Compiling thiserror-impl v2.0.21
+   Compiling linked-hash-map v0.5.6
+   Compiling ref-cast-impl v1.0.27
+   Compiling unicode-script v0.5.9
+   Compiling unicode-width v0.1.14
+   Compiling unicode-security v0.1.3
+   Compiling linked_hash_set v0.1.6
+   Compiling itertools v0.15.0
+   Compiling educe v0.8.2
+   Compiling nonempty v0.12.0
+   Compiling miette v7.6.0
+   Compiling serde_with v3.25.0
+   Compiling logos-derive v0.16.2
+   Compiling chrono v0.4.45
+   Compiling smol_str v0.3.7
+   Compiling typed-arena v2.0.2
+   Compiling unicode-width v0.2.3
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling arrayvec v0.5.2
+   Compiling logos v0.16.2
+   Compiling cedar-policy v4.15.0
+   Compiling semver v1.0.28
+   Compiling pretty v0.12.5
+   Compiling cedar-policy-core v4.15.0 (<repo>/build/ablate/cedar-policy-core)
+warning: unreachable expression
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:742:29
+    |
+742 |             Err(e) => match e.never_returns() {},
+    |                             ^^^^^^^^^^^^^^^^^
+    |                             |
+    |                             unreachable expression
+    |                             any code following this expression is unreachable
+    |
+note: this expression has type `std::convert::Infallible`, which is uninhabited
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:742:29
+    |
+742 |             Err(e) => match e.never_returns() {},
+    |                             ^^^^^^^^^^^^^^^^^
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: this lint expectation is unfulfilled
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:724:14
+    |
+724 |     #[expect(unreachable_code, reason = "intentional, this means unreachable")]
+    |              ^^^^^^^^^^^^^^^^
+    |
+    = note: intentional, this means unreachable
+    = note: `#[warn(unfulfilled_lint_expectations)]` on by default
+
+   Compiling cedar-policy-formatter v4.15.0
+warning: `cedar-policy-core` (lib) generated 2 warnings
+   Compiling rvg v0.1.0 (<repo>/build/ablate/rvg)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 56s
+== build noloc
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling memchr v2.8.4
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.230
+   Compiling regex-syntax v0.8.12
+   Compiling typenum v1.20.1
+   Compiling parking_lot_core v0.9.12
+   Compiling generic-array v0.14.7
+   Compiling object v0.39.1
+   Compiling rustversion v1.0.23
+   Compiling aho-corasick v1.1.5
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling syn v3.0.10
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling serde v1.0.230
+   Compiling cfg-if v1.0.5
+   Compiling regex-automata v0.4.19
+   Compiling lock_api v0.4.14
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling ident_case v1.0.1
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling siphasher v1.0.4
+   Compiling strsim v0.11.1
+   Compiling digest v0.10.7
+   Compiling phf_shared v0.11.3
+   Compiling parking_lot v0.12.5
+   Compiling keccak v0.1.6
+   Compiling precomputed-hash v0.1.1
+   Compiling either v1.19.0
+   Compiling new_debug_unreachable v1.0.6
+   Compiling term v1.2.1
+   Compiling bit-vec v0.8.0
+   Compiling indexmap v2.14.2
+   Compiling same-file v1.0.6
+   Compiling log v0.4.35
+   Compiling autocfg v1.5.1
+   Compiling zmij v1.0.23
+   Compiling fixedbitset v0.5.9
+   Compiling ascii-canvas v4.0.0
+   Compiling walkdir v2.5.1
+   Compiling ena v0.14.4
+   Compiling num-traits v0.2.19
+   Compiling bit-set v0.8.0
+   Compiling petgraph v0.7.1
+   Compiling itertools v0.14.0
+   Compiling string_cache v0.8.9
+   Compiling sha3 v0.10.9
+   Compiling serde_json v1.0.157
+   Compiling darling_core v0.24.1
+   Compiling regex v1.13.2
+   Compiling lalrpop-util v0.22.2
+   Compiling unicode-xid v0.2.6
+   Compiling pico-args v0.5.0
+   Compiling lalrpop v0.22.2
+   Compiling serde_derive v1.0.230
+   Compiling ar_archive_writer v0.5.5
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling stacker v0.1.25
+   Compiling psm v0.1.32
+   Compiling syn v2.0.119
+   Compiling foldhash v0.2.0
+   Compiling darling_macro v0.24.1
+   Compiling tinyvec v1.13.3
+   Compiling itoa v1.0.19
+   Compiling thiserror v2.0.21
+   Compiling darling v0.24.1
+   Compiling ref-cast v1.0.27
+   Compiling fnv v1.0.7
+   Compiling logos-codegen v0.16.2
+   Compiling serde_with_macros v3.25.0
+   Compiling unicode-normalization v0.1.26
+   Compiling miette-derive v7.6.0
+   Compiling linked-hash-map v0.5.6
+   Compiling enum-ordinalize v4.4.2
+   Compiling ref-cast-impl v1.0.27
+   Compiling thiserror-impl v2.0.21
+   Compiling unicode-script v0.5.9
+   Compiling unicode-width v0.1.14
+   Compiling chrono v0.4.45
+   Compiling itertools v0.15.0
+   Compiling unicode-security v0.1.3
+   Compiling miette v7.6.0
+   Compiling linked_hash_set v0.1.6
+   Compiling educe v0.8.2
+   Compiling logos-derive v0.16.2
+   Compiling serde_with v3.25.0
+   Compiling nonempty v0.12.0
+   Compiling smol_str v0.3.7
+   Compiling arrayvec v0.5.2
+   Compiling typed-arena v2.0.2
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling unicode-width v0.2.3
+   Compiling logos v0.16.2
+   Compiling cedar-policy v4.15.0
+   Compiling semver v1.0.28
+   Compiling pretty v0.12.5
+   Compiling cedar-policy-core v4.15.0 (<repo>/build/ablate/cedar-policy-core)
+warning: unreachable expression
+   --> <repo>/build/ablate/cedar-policy-core/src/evaluator.rs:436:9
+    |
+427 |           { return res; }
+    |             ---------- any code following this expression is unreachable
+...
+436 | /         res.map(|pval| pval.with_maybe_source_loc(expr.source_loc().cloned()))
+437 | |             .map_err(|err| {
+438 | |                 if err.source_loc().is_none() {
+439 | |                     err.with_maybe_source_loc(expr.source_loc().cloned())
+...   |
+443 | |             })
+    | |______________^ unreachable expression
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable expression
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:742:29
+    |
+742 |             Err(e) => match e.never_returns() {},
+    |                             ^^^^^^^^^^^^^^^^^
+    |                             |
+    |                             unreachable expression
+    |                             any code following this expression is unreachable
+    |
+note: this expression has type `std::convert::Infallible`, which is uninhabited
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:742:29
+    |
+742 |             Err(e) => match e.never_returns() {},
+    |                             ^^^^^^^^^^^^^^^^^
+
+warning: this lint expectation is unfulfilled
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:724:14
+    |
+724 |     #[expect(unreachable_code, reason = "intentional, this means unreachable")]
+    |              ^^^^^^^^^^^^^^^^
+    |
+    = note: intentional, this means unreachable
+    = note: `#[warn(unfulfilled_lint_expectations)]` on by default
+
+   Compiling cedar-policy-formatter v4.15.0
+warning: `cedar-policy-core` (lib) generated 3 warnings
+   Compiling rvg v0.1.0 (<repo>/build/ablate/rvg)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 00s
+== build cond
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling memchr v2.8.4
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.230
+   Compiling regex-syntax v0.8.12
+   Compiling typenum v1.20.1
+   Compiling shlex v2.0.1
+   Compiling generic-array v0.14.7
+   Compiling rustversion v1.0.23
+   Compiling aho-corasick v1.1.5
+   Compiling parking_lot_core v0.9.12
+   Compiling find-msvc-tools v0.1.17
+   Compiling object v0.39.1
+   Compiling cc v1.13.0
+   Compiling syn v3.0.10
+   Compiling scopeguard v1.2.0
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.230
+   Compiling smallvec v1.16.6
+   Compiling regex-automata v0.4.19
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling lock_api v0.4.14
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
+   Compiling siphasher v1.0.4
+   Compiling parking_lot v0.12.5
+   Compiling digest v0.10.7
+   Compiling phf_shared v0.11.3
+   Compiling indexmap v2.14.2
+   Compiling precomputed-hash v0.1.1
+   Compiling keccak v0.1.6
+   Compiling same-file v1.0.6
+   Compiling either v1.19.0
+   Compiling term v1.2.1
+   Compiling fixedbitset v0.5.9
+   Compiling new_debug_unreachable v1.0.6
+   Compiling log v0.4.35
+   Compiling autocfg v1.5.1
+   Compiling bit-vec v0.8.0
+   Compiling zmij v1.0.23
+   Compiling itertools v0.14.0
+   Compiling petgraph v0.7.1
+   Compiling bit-set v0.8.0
+   Compiling num-traits v0.2.19
+   Compiling ena v0.14.4
+   Compiling ascii-canvas v4.0.0
+   Compiling darling_core v0.24.1
+   Compiling string_cache v0.8.9
+   Compiling sha3 v0.10.9
+   Compiling walkdir v2.5.1
+   Compiling lalrpop-util v0.22.2
+   Compiling regex v1.13.2
+   Compiling unicode-xid v0.2.6
+   Compiling pico-args v0.5.0
+   Compiling serde_json v1.0.157
+   Compiling ar_archive_writer v0.5.5
+   Compiling lalrpop v0.22.2
+   Compiling serde_derive v1.0.230
+   Compiling psm v0.1.32
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling stacker v0.1.25
+   Compiling syn v2.0.119
+   Compiling thiserror v2.0.21
+   Compiling darling_macro v0.24.1
+   Compiling fnv v1.0.7
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling darling v0.24.1
+   Compiling ref-cast v1.0.27
+   Compiling tinyvec v1.13.3
+   Compiling serde_with_macros v3.25.0
+   Compiling unicode-normalization v0.1.26
+   Compiling logos-codegen v0.16.2
+   Compiling miette-derive v7.6.0
+   Compiling linked-hash-map v0.5.6
+   Compiling enum-ordinalize v4.4.2
+   Compiling ref-cast-impl v1.0.27
+   Compiling thiserror-impl v2.0.21
+   Compiling unicode-width v0.1.14
+   Compiling unicode-script v0.5.9
+   Compiling chrono v0.4.45
+   Compiling miette v7.6.0
+   Compiling logos-derive v0.16.2
+   Compiling unicode-security v0.1.3
+   Compiling itertools v0.15.0
+   Compiling educe v0.8.2
+   Compiling linked_hash_set v0.1.6
+   Compiling nonempty v0.12.0
+   Compiling serde_with v3.25.0
+   Compiling smol_str v0.3.7
+   Compiling unicode-width v0.2.3
+   Compiling typed-arena v2.0.2
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling arrayvec v0.5.2
+   Compiling logos v0.16.2
+   Compiling cedar-policy v4.15.0
+   Compiling semver v1.0.28
+   Compiling pretty v0.12.5
+   Compiling cedar-policy-core v4.15.0 (<repo>/build/ablate/cedar-policy-core)
+warning: unreachable expression
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:742:29
+    |
+742 |             Err(e) => match e.never_returns() {},
+    |                             ^^^^^^^^^^^^^^^^^
+    |                             |
+    |                             unreachable expression
+    |                             any code following this expression is unreachable
+    |
+note: this expression has type `std::convert::Infallible`, which is uninhabited
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:742:29
+    |
+742 |             Err(e) => match e.never_returns() {},
+    |                             ^^^^^^^^^^^^^^^^^
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: this lint expectation is unfulfilled
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:724:14
+    |
+724 |     #[expect(unreachable_code, reason = "intentional, this means unreachable")]
+    |              ^^^^^^^^^^^^^^^^
+    |
+    = note: intentional, this means unreachable
+    = note: `#[warn(unfulfilled_lint_expectations)]` on by default
+
+   Compiling cedar-policy-formatter v4.15.0
+warning: `cedar-policy-core` (lib) generated 2 warnings
+   Compiling rvg v0.1.0 (<repo>/build/ablate/rvg)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 09s
+== build both
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling memchr v2.8.4
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.230
+   Compiling regex-syntax v0.8.12
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling find-msvc-tools v0.1.17
+   Compiling aho-corasick v1.1.5
+   Compiling object v0.39.1
+   Compiling shlex v2.0.1
+   Compiling parking_lot_core v0.9.12
+   Compiling rustversion v1.0.23
+   Compiling cc v1.13.0
+   Compiling smallvec v1.16.6
+   Compiling cfg-if v1.0.5
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling regex-automata v0.4.19
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling strsim v0.11.1
+   Compiling siphasher v1.0.4
+   Compiling ident_case v1.0.1
+   Compiling phf_shared v0.11.3
+   Compiling digest v0.10.7
+   Compiling parking_lot v0.12.5
+   Compiling same-file v1.0.6
+   Compiling autocfg v1.5.1
+   Compiling fixedbitset v0.5.9
+   Compiling zmij v1.0.23
+   Compiling indexmap v2.14.2
+   Compiling keccak v0.1.6
+   Compiling log v0.4.35
+   Compiling term v1.2.1
+   Compiling precomputed-hash v0.1.1
+   Compiling bit-vec v0.8.0
+   Compiling either v1.19.0
+   Compiling new_debug_unreachable v1.0.6
+   Compiling string_cache v0.8.9
+   Compiling bit-set v0.8.0
+   Compiling itertools v0.14.0
+   Compiling ascii-canvas v4.0.0
+   Compiling petgraph v0.7.1
+   Compiling ena v0.14.4
+   Compiling sha3 v0.10.9
+   Compiling num-traits v0.2.19
+   Compiling walkdir v2.5.1
+   Compiling pico-args v0.5.0
+   Compiling unicode-xid v0.2.6
+   Compiling darling_core v0.24.1
+   Compiling lalrpop-util v0.22.2
+   Compiling regex v1.13.2
+   Compiling serde_json v1.0.157
+   Compiling lalrpop v0.22.2
+   Compiling ar_archive_writer v0.5.5
+   Compiling serde_derive v1.0.230
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling psm v0.1.32
+   Compiling stacker v0.1.25
+   Compiling syn v2.0.119
+   Compiling tinyvec v1.13.3
+   Compiling fnv v1.0.7
+   Compiling itoa v1.0.19
+   Compiling ref-cast v1.0.27
+   Compiling darling_macro v0.24.1
+   Compiling foldhash v0.2.0
+   Compiling thiserror v2.0.21
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.25.0
+   Compiling unicode-normalization v0.1.26
+   Compiling logos-codegen v0.16.2
+   Compiling miette-derive v7.6.0
+   Compiling linked-hash-map v0.5.6
+   Compiling enum-ordinalize v4.4.2
+   Compiling ref-cast-impl v1.0.27
+   Compiling thiserror-impl v2.0.21
+   Compiling unicode-script v0.5.9
+   Compiling unicode-width v0.1.14
+   Compiling unicode-security v0.1.3
+   Compiling itertools v0.15.0
+   Compiling logos-derive v0.16.2
+   Compiling miette v7.6.0
+   Compiling linked_hash_set v0.1.6
+   Compiling educe v0.8.2
+   Compiling nonempty v0.12.0
+   Compiling chrono v0.4.45
+   Compiling serde_with v3.25.0
+   Compiling smol_str v0.3.7
+   Compiling typed-arena v2.0.2
+   Compiling arrayvec v0.5.2
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling unicode-width v0.2.3
+   Compiling logos v0.16.2
+   Compiling pretty v0.12.5
+   Compiling cedar-policy v4.15.0
+   Compiling semver v1.0.28
+   Compiling cedar-policy-core v4.15.0 (<repo>/build/ablate/cedar-policy-core)
+warning: unreachable expression
+   --> <repo>/build/ablate/cedar-policy-core/src/evaluator.rs:436:9
+    |
+427 |           { return res; }
+    |             ---------- any code following this expression is unreachable
+...
+436 | /         res.map(|pval| pval.with_maybe_source_loc(expr.source_loc().cloned()))
+437 | |             .map_err(|err| {
+438 | |                 if err.source_loc().is_none() {
+439 | |                     err.with_maybe_source_loc(expr.source_loc().cloned())
+...   |
+443 | |             })
+    | |______________^ unreachable expression
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable expression
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:742:29
+    |
+742 |             Err(e) => match e.never_returns() {},
+    |                             ^^^^^^^^^^^^^^^^^
+    |                             |
+    |                             unreachable expression
+    |                             any code following this expression is unreachable
+    |
+note: this expression has type `std::convert::Infallible`, which is uninhabited
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:742:29
+    |
+742 |             Err(e) => match e.never_returns() {},
+    |                             ^^^^^^^^^^^^^^^^^
+
+warning: this lint expectation is unfulfilled
+   --> <repo>/build/ablate/cedar-policy-core/src/ast/request.rs:724:14
+    |
+724 |     #[expect(unreachable_code, reason = "intentional, this means unreachable")]
+    |              ^^^^^^^^^^^^^^^^
+    |
+    = note: intentional, this means unreachable
+    = note: `#[warn(unfulfilled_lint_expectations)]` on by default
+
+   Compiling cedar-policy-formatter v4.15.0
+warning: `cedar-policy-core` (lib) generated 3 warnings
+   Compiling rvg v0.1.0 (<repo>/build/ablate/rvg)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 01s
+median ns/call, http_allow_P2_like, no schema
+patch      base     p100    p1000
+none       7393    83205   859117
+noloc      5521    66601   687793
+cond       5638    54439   537698
+both       3772    34593   380879
+EXIT 0

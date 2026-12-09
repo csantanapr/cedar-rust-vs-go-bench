@@ -1,0 +1,276 @@
+base policies 6 entities 6
+e1k policies 6 entities 1000
+e100k policies 6 entities 100000
+p100 policies 100 entities 6
+p1000 policies 1000 entities 6
+p100e1k policies 100 entities 1000
+== build go harness
+== build rust harness, cedar-policy 4.15.0
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling memchr v2.8.4
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.230
+   Compiling regex-syntax v0.8.12
+   Compiling typenum v1.20.1
+   Compiling object v0.39.1
+   Compiling generic-array v0.14.7
+   Compiling aho-corasick v1.1.5
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling parking_lot_core v0.9.12
+   Compiling rustversion v1.0.23
+   Compiling cc v1.13.0
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling regex-automata v0.4.19
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling equivalent v1.0.3
+   Compiling strsim v0.11.1
+   Compiling siphasher v1.0.4
+   Compiling ident_case v1.0.1
+   Compiling hashbrown v0.17.2
+   Compiling phf_shared v0.11.3
+   Compiling digest v0.10.7
+   Compiling parking_lot v0.12.5
+   Compiling precomputed-hash v0.1.1
+   Compiling bit-vec v0.8.0
+   Compiling term v1.2.1
+   Compiling fixedbitset v0.5.9
+   Compiling zmij v1.0.23
+   Compiling either v1.19.0
+   Compiling autocfg v1.5.1
+   Compiling indexmap v2.14.2
+   Compiling same-file v1.0.6
+   Compiling new_debug_unreachable v1.0.6
+   Compiling keccak v0.1.6
+   Compiling log v0.4.35
+   Compiling walkdir v2.5.1
+   Compiling num-traits v0.2.19
+   Compiling ena v0.14.4
+   Compiling sha3 v0.10.9
+   Compiling string_cache v0.8.9
+   Compiling itertools v0.14.0
+   Compiling petgraph v0.7.1
+   Compiling ascii-canvas v4.0.0
+   Compiling bit-set v0.8.0
+   Compiling serde_json v1.0.157
+   Compiling darling_core v0.24.1
+   Compiling pico-args v0.5.0
+   Compiling regex v1.13.2
+   Compiling lalrpop-util v0.22.2
+   Compiling unicode-xid v0.2.6
+   Compiling lalrpop v0.22.2
+   Compiling ar_archive_writer v0.5.5
+   Compiling serde_derive v1.0.230
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling stacker v0.1.25
+   Compiling psm v0.1.32
+   Compiling syn v2.0.119
+   Compiling tinyvec v1.13.3
+   Compiling fnv v1.0.7
+   Compiling itoa v1.0.19
+   Compiling thiserror v2.0.21
+   Compiling darling_macro v0.24.1
+   Compiling foldhash v0.2.0
+   Compiling ref-cast v1.0.27
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.25.0
+   Compiling logos-codegen v0.16.2
+   Compiling miette-derive v7.6.0
+   Compiling unicode-normalization v0.1.26
+   Compiling linked-hash-map v0.5.6
+   Compiling enum-ordinalize v4.4.2
+   Compiling thiserror-impl v2.0.21
+   Compiling ref-cast-impl v1.0.27
+   Compiling unicode-script v0.5.9
+   Compiling unicode-width v0.1.14
+   Compiling chrono v0.4.45
+   Compiling itertools v0.15.0
+   Compiling miette v7.6.0
+   Compiling unicode-security v0.1.3
+   Compiling linked_hash_set v0.1.6
+   Compiling educe v0.8.2
+   Compiling logos-derive v0.16.2
+   Compiling nonempty v0.12.0
+   Compiling serde_with v3.25.0
+   Compiling smol_str v0.3.7
+   Compiling unicode-width v0.2.3
+   Compiling typed-arena v2.0.2
+   Compiling arrayvec v0.5.2
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling logos v0.16.2
+   Compiling cedar-policy v4.15.0
+   Compiling semver v1.0.28
+   Compiling pretty v0.12.5
+   Compiling cedar-policy-core v4.15.0
+   Compiling cedar-policy-formatter v4.15.0
+   Compiling rvg v0.1.0 (<repo>/build/rust-4.15.0)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 58s
+== build rust harness, cedar-policy 4.11.0
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling memchr v2.8.4
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.230
+   Compiling version_check v0.9.5
+   Compiling regex-syntax v0.8.12
+   Compiling typenum v1.20.1
+   Compiling shlex v2.0.1
+   Compiling generic-array v0.14.7
+   Compiling find-msvc-tools v0.1.17
+   Compiling aho-corasick v1.1.5
+   Compiling object v0.39.1
+   Compiling parking_lot_core v0.9.12
+   Compiling rustversion v1.0.23
+   Compiling cc v1.13.0
+   Compiling syn v3.0.10
+   Compiling smallvec v1.16.6
+   Compiling serde v1.0.230
+   Compiling regex-automata v0.4.19
+   Compiling scopeguard v1.2.0
+   Compiling cfg-if v1.0.5
+   Compiling lock_api v0.4.14
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling siphasher v1.0.4
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling phf_shared v0.11.3
+   Compiling parking_lot v0.12.5
+   Compiling digest v0.10.7
+   Compiling log v0.4.35
+   Compiling new_debug_unreachable v1.0.6
+   Compiling precomputed-hash v0.1.1
+   Compiling either v1.19.0
+   Compiling autocfg v1.5.1
+   Compiling bit-vec v0.8.0
+   Compiling fixedbitset v0.5.9
+   Compiling indexmap v2.14.2
+   Compiling keccak v0.1.6
+   Compiling term v1.2.1
+   Compiling zmij v1.0.23
+   Compiling same-file v1.0.6
+   Compiling sha3 v0.10.9
+   Compiling walkdir v2.5.1
+   Compiling ascii-canvas v4.0.0
+   Compiling num-traits v0.2.19
+   Compiling petgraph v0.7.1
+   Compiling bit-set v0.8.0
+   Compiling itertools v0.14.0
+   Compiling string_cache v0.8.9
+   Compiling ena v0.14.4
+   Compiling darling_core v0.24.1
+   Compiling syn v2.0.119
+   Compiling regex v1.13.2
+   Compiling lalrpop-util v0.22.2
+   Compiling ar_archive_writer v0.5.5
+   Compiling pico-args v0.5.0
+   Compiling serde_json v1.0.157
+   Compiling serde_derive v1.0.230
+   Compiling unicode-xid v0.2.6
+   Compiling psm v0.1.32
+   Compiling lalrpop v0.22.2
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling darling_macro v0.24.1
+   Compiling stacker v0.1.25
+   Compiling darling v0.24.1
+   Compiling fnv v1.0.7
+   Compiling ref-cast v1.0.27
+   Compiling foldhash v0.2.0
+   Compiling thiserror v2.0.21
+   Compiling tinyvec v1.13.3
+   Compiling itoa v1.0.19
+   Compiling serde_with_macros v3.25.0
+   Compiling logos-codegen v0.16.2
+   Compiling unicode-normalization v0.1.26
+   Compiling linked-hash-map v0.5.6
+   Compiling enum-ordinalize v4.4.2
+   Compiling miette-derive v7.6.0
+   Compiling ref-cast-impl v1.0.27
+   Compiling thiserror-impl v2.0.21
+   Compiling unicode-width v0.1.14
+   Compiling unicode-script v0.5.9
+   Compiling unicode-security v0.1.3
+   Compiling linked_hash_set v0.1.6
+   Compiling miette v7.6.0
+   Compiling educe v0.6.0
+   Compiling logos-derive v0.16.2
+   Compiling chrono v0.4.45
+   Compiling nonempty v0.12.0
+   Compiling serde_with v3.25.0
+   Compiling smol_str v0.3.7
+   Compiling arrayvec v0.5.2
+   Compiling rustc-literal-escaper v0.0.7
+   Compiling unicode-width v0.2.3
+   Compiling typed-arena v2.0.2
+   Compiling logos v0.16.2
+   Compiling cedar-policy v4.11.0
+   Compiling pretty v0.12.5
+   Compiling semver v1.0.28
+   Compiling cedar-policy-core v4.11.0
+   Compiling cedar-policy-formatter v4.11.0
+   Compiling rvg v0.1.0 (<repo>/build/rust-4.11.0)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 55s
+== pass 1 of 2
+== pass 2 of 2
+### Base scenario: mean ns/call (median of runs; median over passes 1,2)
+
+| engine | variant | http allow P1 GET | http allow P2 like | http deny DELETE | cred allow P3 | cred deny forbid P4 | member allow P6 user in group | allocs/call | B/call |
+|---|---|---|---|---|---|---|---|---|---|
+| cedar-go-1.9.4 | authorize | 1378 | 1430 | 1327 | 1451 | 1487 | 1224 | 14 | 832 |
+| cedar-policy-4.11.0 | schema_all | 7981 | 8302 | 7648 | 8194 | 8228 | 6654 | nan | nan |
+| cedar-policy-4.11.0 | noschema_all | 8036 | 8429 | 7660 | 8082 | 8170 | 6660 | nan | nan |
+| cedar-policy-4.15.0 | schema_all | 7014 | 7325 | 6645 | 6972 | 7020 | 5750 | nan | nan |
+| cedar-policy-4.15.0 | noschema_all | 6999 | 7330 | 6644 | 7036 | 7086 | 5798 | nan | nan |
+
+### Base scenario, request http_allow_P2_like: median / min / max of runs, per-call p50 / p99 (ns)
+
+| engine | variant | median | min | max | p50 | p99 |
+|---|---|---|---|---|---|---|
+| cedar-go-1.9.4 | authorize | 1430 | 1422 | 1441 | 1230 | 3260 |
+| cedar-policy-4.11.0 | schema_all | 8302 | 8162 | 8442 | 8285 | 8885 |
+| cedar-policy-4.11.0 | noschema_all | 8429 | 8289 | 8567 | 8410 | 9035 |
+| cedar-policy-4.15.0 | schema_all | 7325 | 7319 | 7335 | 7335 | 7845 |
+| cedar-policy-4.15.0 | noschema_all | 7330 | 7287 | 7369 | 7355 | 7855 |
+
+### Scaling (mean ns/call, median over requests that exist in every scenario; p99 of http_allow_P2_like)
+
+| engine | variant | base | e1k | e100k | p100 | p1000 | p100e1k |
+|---|---|---|---|---|---|---|---|
+| cedar-go-1.9.4 | authorize | 1404 | 1498 | 1835 | 15813 | 164225 | 17128 |
+| cedar-policy-4.11.0 | schema_all | 8088 | 8046 | 8124 | 91576 | 915622 | 90538 |
+| cedar-policy-4.11.0 | noschema_all | 8059 | 7953 | 8104 | 91312 | 922596 | 91096 |
+| cedar-policy-4.15.0 | schema_all | 6993 | 7110 | 7129 | 79778 | 840262 | 79571 |
+| cedar-policy-4.15.0 | noschema_all | 7018 | 7121 | 7131 | 79146 | 843504 | 79740 |
+
+### Deep-membership requests (depth-21 chain), mean ns/call
+
+| engine | variant | scenario | deep_allow_P1_actor_depth21 | deep_allow_P6_user_depth21 |
+|---|---|---|---|---|
+| cedar-go-1.9.4 | authorize | e1k | 24946 | 24717 |
+| cedar-go-1.9.4 | authorize | e100k | 29916 | 25730 |
+| cedar-go-1.9.4 | authorize | p100e1k | 611169 | 610764 |
+| cedar-policy-4.11.0 | schema_all | e1k | 8120 | 6765 |
+| cedar-policy-4.11.0 | noschema_all | e1k | 8116 | 6796 |
+| cedar-policy-4.11.0 | schema_all | e100k | 8224 | 6898 |
+| cedar-policy-4.11.0 | noschema_all | e100k | 8246 | 6887 |
+| cedar-policy-4.11.0 | schema_all | p100e1k | 100952 | 89014 |
+| cedar-policy-4.11.0 | noschema_all | p100e1k | 99830 | 87943 |
+| cedar-policy-4.15.0 | schema_all | e1k | 7222 | 6026 |
+| cedar-policy-4.15.0 | noschema_all | e1k | 7223 | 5958 |
+| cedar-policy-4.15.0 | schema_all | e100k | 7242 | 6064 |
+| cedar-policy-4.15.0 | noschema_all | e100k | 7255 | 6031 |
+| cedar-policy-4.15.0 | schema_all | p100e1k | 87044 | 78660 |
+| cedar-policy-4.15.0 | noschema_all | p100e1k | 88091 | 79158 |
+EXIT 0

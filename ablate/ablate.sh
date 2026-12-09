@@ -44,7 +44,9 @@ EOF
 
 # 2. copy of the published cedar-policy-core 4.15.0 source, patched
 if [ ! -d "$W/cedar-policy-core" ]; then
-  (cd "$W/rvg" && cargo fetch)
+  mkdir -p "$W/fetch/src" && touch "$W/fetch/src/lib.rs"
+  printf '[package]\nname = "fetch"\nversion = "0.0.0"\nedition = "2021"\n[dependencies]\ncedar-policy-core = "=4.15.0"\n[workspace]\n' > "$W/fetch/Cargo.toml"
+  (cd "$W/fetch" && cargo fetch)
   SRC=$(ls -d "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/cedar-policy-core-4.15.0 | head -1)
   cp -r "$SRC" "$W/cedar-policy-core"
   chmod -R u+w "$W/cedar-policy-core"
